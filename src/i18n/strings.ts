@@ -26,6 +26,11 @@ const en = {
   statusUpcomingTomorrow: 'Starts tomorrow',
   statusUpcoming: (days: number) => `Starts in ${days} days`,
   statusCompleted: 'Completed',
+  /** Between tournaments: what comes next (src/utils/nextBasho.ts builds the parts) */
+  nextName: (month: string, nickname: string) => `${month} tournament (${nickname})`,
+  nextTournament: (name: string, venue: string, dates: string) =>
+    `Next: ${name}, ${venue}, ${dates}.`,
+  nextBanzuke: (date: string) => `Banzuke out ${date}.`,
   dataFrom: 'Banzuke from sumo.or.jp',
   checked: (relative: string) => `checked ${relative}`,
   resultsUpdated: (relative: string) => `results via sumo-api.com, updated ${relative}`,
@@ -239,6 +244,10 @@ const jp: Strings = {
   statusUpcomingTomorrow: '明日初日',
   statusUpcoming: (days: number) => `初日まであと${days}日`,
   statusCompleted: '終了',
+  nextName: (month: string, nickname: string) => `${month} (${nickname})`,
+  nextTournament: (name: string, venue: string, dates: string) =>
+    `次場所：${name}、${venue}、${dates}。`,
+  nextBanzuke: (date: string) => `番付発表は${date}。`,
   dataFrom: '番付：日本相撲協会',
   checked: (relative: string) => `${relative}に更新`,
   resultsUpdated: (relative: string) => `星取：sumo-api.com（${relative}に更新）`,

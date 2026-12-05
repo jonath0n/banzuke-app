@@ -95,3 +95,20 @@ export function bashoLabel(entry: { year: number; month: number }, language: 'en
   const nickname = bashoNickname(entry.month)
   return `${month} ${entry.year}${nickname ? ` (${nickname})` : ''}`
 }
+
+/**
+ * The same with the month spelled out, "November 2026 (Kyushu)": what a title and a search
+ * result want, where the picker's short "Nov 2026" reads as an abbreviation. Japanese has one form.
+ */
+export function bashoLabelLong(
+  entry: { year: number; month: number },
+  language: 'en' | 'jp'
+): string {
+  if (language === 'jp') return bashoLabel(entry, 'jp')
+  const month = new Date(Date.UTC(entry.year, entry.month - 1, 1)).toLocaleString('en-US', {
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  const nickname = bashoNickname(entry.month)
+  return `${month} ${entry.year}${nickname ? ` (${nickname})` : ''}`
+}
