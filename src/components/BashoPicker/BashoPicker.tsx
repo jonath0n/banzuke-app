@@ -11,6 +11,8 @@ import styles from './BashoPicker.module.css'
 interface BashoPickerProps {
   /** The archived tournament on screen, or null for the live banzuke. */
   current: ArchiveIndexEntry | null
+  /** The live sheet's tournament, to name it beside ‹ when it is the one on screen. */
+  live: { year: number; month: number } | null
   previous: ArchiveIndexEntry | null
   next: ArchiveIndexEntry | null
   /** Stepping forward from the newest archived tournament returns to the live sheet. */
@@ -28,7 +30,14 @@ function plainClick(e: MouseEvent): boolean {
  * newer, and back to the live one at the end. Real links, so a modified click
  * opens a tab; a plain click is handled in place.
  */
-export function BashoPicker({ current, previous, next, nextIsLive, onChange }: BashoPickerProps) {
+export function BashoPicker({
+  current,
+  live,
+  previous,
+  next,
+  nextIsLive,
+  onChange,
+}: BashoPickerProps) {
   const { language } = useLanguage()
   const strings = useStrings()
   const href = (id: number | null) => {
@@ -82,7 +91,11 @@ export function BashoPicker({ current, previous, next, nextIsLive, onChange }: B
       {/* Focusable by script only: where focus lands when the control used is not on
           the new sheet (› to the live one, "Current banzuke"). */}
       <span className={styles.label} data-picker="label" tabIndex={-1}>
-        {current ? strings.archiveViewing(bashoLabel(current, language)) : strings.archiveLive}
+        {current
+          ? strings.archiveViewing(bashoLabel(current, language))
+          : live
+            ? strings.archiveLive(bashoLabel(live, language))
+            : strings.archiveCurrent}
       </span>
       {current &&
         (nextIsLive

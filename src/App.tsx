@@ -375,6 +375,7 @@ function AppContent() {
                   {archiveIndex && archiveIndex.basho.length > 0 && (
                     <BashoPicker
                       current={archive.entry}
+                      live={live.data?.makuuchi.basho ?? null}
                       previous={archive.previous}
                       next={archive.next}
                       nextIsLive={archive.nextIsLive}
