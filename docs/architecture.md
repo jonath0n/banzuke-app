@@ -322,7 +322,11 @@ committed to `main` before building. During a tournament it also fetches results
 The deploy job uploads `dist/` with `cloudflare/wrangler-action` (`wrangler.jsonc`: Workers
 static assets, custom domains `banzuke.app` and `www.banzuke.app`), using the repository secrets
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Static assets are served with revalidation
-(no fixed max-age), so a results deploy is visible on the next request. The public URL lives
+(no fixed max-age), so a results deploy is visible on the next request. The one exception is
+in `public/_headers`: the scripts and stylesheets Vite names by content hash
+(`/assets/*.js`, `/assets/*.css`) are `immutable` for a year, since a changed bundle is a new
+URL. Fonts, source maps, HTML, JSON and `sw.js` are not hashed and still revalidate; a test
+(`scripts/lib/headers.test.ts`) keeps unhashed scripts and stylesheets out of `public/assets/`. The public URL lives
 in `scripts/lib/site.ts`; the old github.io address serves the redirect in
 `docs/ops/pages-redirect/`, published once by `pages-redirect.yml`.
 

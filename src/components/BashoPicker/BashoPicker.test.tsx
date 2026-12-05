@@ -16,6 +16,33 @@ describe('BashoPicker', () => {
     expect(bashoLabel(july, 'jp')).toBe('令和八年七月場所')
   })
 
+  it('says which tournament the live sheet is: a state beside the arrow, not the arrow’s name', () => {
+    const [older, live] = entries.slice(-2)
+    const picker = (lang: string) => {
+      window.history.replaceState(null, '', `/?lang=${lang}`)
+      return render(
+        <LanguageProvider>
+          <BashoPicker
+            current={null}
+            live={live}
+            previous={older}
+            next={null}
+            nextIsLive={false}
+            onChange={vi.fn()}
+          />
+        </LanguageProvider>
+      )
+    }
+    const en = picker('en')
+    expect(en.container.querySelector('[data-picker="label"]')).toHaveTextContent(
+      `Current banzuke: ${bashoLabel(live, 'en')}`
+    )
+    en.unmount()
+    expect(picker('jp').container.querySelector('[data-picker="label"]')).toHaveTextContent(
+      `最新の番付：${bashoLabel(live, 'jp')}`
+    )
+  })
+
   it('steps with real links and handles a plain click in place', async () => {
     const onChange = vi.fn()
     const [older, current] = entries.slice(-2)
@@ -23,6 +50,7 @@ describe('BashoPicker', () => {
       <LanguageProvider>
         <BashoPicker
           current={current}
+          live={null}
           previous={older}
           next={null}
           nextIsLive

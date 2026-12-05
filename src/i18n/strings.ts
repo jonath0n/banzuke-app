@@ -89,7 +89,8 @@ const en = {
           : `Day ${day}`,
   todayLabel: 'Today',
   archiveNav: 'Earlier tournaments',
-  archiveLive: 'Current banzuke',
+  /** Names the sheet, as archiveViewing does: bare, it read as the name of the ‹ beside it */
+  archiveLive: (label: string) => `Current banzuke: ${label}`,
   archiveViewing: (label: string) => `Archived banzuke: ${label}`,
   archiveCurrent: 'Current banzuke',
   archivePrevious: 'Previous tournament',
@@ -299,7 +300,7 @@ const jp: Strings = {
   dayName: (day: number, totalDays: number) => jpDayName(day, totalDays),
   todayLabel: '本日',
   archiveNav: '過去の番付',
-  archiveLive: '最新の番付',
+  archiveLive: (label: string) => `最新の番付：${label}`,
   archiveViewing: (label: string) => `過去の番付：${label}`,
   archiveCurrent: '最新の番付へ',
   archivePrevious: '前の場所',

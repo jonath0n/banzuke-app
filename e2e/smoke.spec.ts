@@ -184,6 +184,72 @@ test('keyboard: the arrows walk the List and the dialog opens on the name', asyn
   await expect(page.locator('button[data-id]:focus')).toHaveCount(1)
 })
 
+/**
+ * The band at its narrowest: the wordmark and the language switch share 336px. The wordmark does
+ * not wrap and the 番付 box does not shrink, so the box once slid under the switch. Document
+ * overflow cannot see that: the overlap is inside the viewport.
+ */
+for (const lang of LANGS) {
+  test(`the masthead keeps clear of the language switch at 360px in ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await open(page, `?lang=${lang}`)
+    const boxes = await page.evaluate(() => {
+      const box = (el: Element | null) => {
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return r.width === 0 ? null : { left: r.left, right: r.right }
+      }
+      return {
+        wordmark: box(document.querySelector('header h1')),
+        seal: box(document.querySelector('header h1 + span')),
+        toggle: box(document.querySelector('header [role="group"]')),
+      }
+    })
+    expect(boxes.wordmark && boxes.toggle).toBeTruthy()
+    expect(boxes.wordmark!.right, 'wordmark ends before the switch').toBeLessThanOrEqual(
+      boxes.toggle!.left
+    )
+    // The box is decoration: it may step aside, but it may not be cut off
+    if (boxes.seal) {
+      expect(boxes.seal.right, '番付 box ends before the switch').toBeLessThanOrEqual(
+        boxes.toggle!.left
+      )
+    }
+  })
+}
+
+/**
+ * WCAG 2.5.8: the stable under a name is a line of small type, about 16px tall. Its button
+ * reaches 24px with padding the layout does not see, and the whole of that height takes the
+ * click (the line clips its overflow, so the box alone would not prove it).
+ */
+test('the stable button is a 24px target', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await open(page, '?lang=en')
+  // The rows rise in once per load; a moving row is not where it was measured
+  await page.locator('main[data-entered]').waitFor()
+  const report = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll<HTMLElement>('button[aria-label$=" stable"]')]
+    let shortest = Infinity
+    let missed = 0
+    for (const button of buttons) {
+      const r = button.getBoundingClientRect()
+      if (r.width === 0) continue
+      shortest = Math.min(shortest, r.height)
+      button.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const box = button.getBoundingClientRect()
+      const x = box.left + box.width / 2
+      for (const y of [box.top + 1, box.bottom - 1]) {
+        if (document.elementFromPoint(x, y) !== button) missed++
+      }
+    }
+    return { count: buttons.length, shortest, missed }
+  })
+  expect(report.count).toBeGreaterThan(40)
+  expect(report.shortest).toBeGreaterThanOrEqual(24)
+  expect(report.missed, 'top and bottom edges take the click').toBe(0)
+})
+
 test('in season the strip, the hoshitori and the card are on', async ({ page }) => {
   test.skip(
     DECIDED === 0,

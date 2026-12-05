@@ -405,7 +405,8 @@ mitred 2.25px strokes (the stepper chevron).
 ### Masthead Band
 
 Edge to edge, `--band` ground, `--on-band` type, closed by a 6px `--band-rule` (4px on phones). 7rem tall
-(3.5rem on a phone). Holds the uppercase wordmark, a reversed 番付 box (white ground, red mincho),
+(3.5rem on a phone). Holds the uppercase wordmark, a reversed 番付 box (white ground, red mincho;
+dropped at 400px and under, where the wordmark and the toggle fill the band),
 the era masthead set small after a 45% white divider at ≥900px, and the language toggle on the
 right: two square cells in a 1.5px white frame, the active language a white cell with red type
 (a sliding white block, `--ease-out-expo`).
