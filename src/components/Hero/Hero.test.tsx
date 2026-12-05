@@ -124,8 +124,8 @@ describe('Hero', () => {
 
   it('names it in Japanese', () => {
     renderHero('2026-10-05T00:00:00Z', 'jp', undefined, kyushu)
-    expect(screen.getByText('あと21日。').parentElement).toHaveTextContent(
-      /^次場所：令和八年十一月場所、福岡国際センター、.*番付発表は2026年10月26日。あと21日。$/
+    expect(screen.getByText('あと21日です。').parentElement).toHaveTextContent(
+      /^次場所：令和八年十一月場所、福岡国際センター、.*番付発表は2026年10月26日。あと21日です。$/
     )
   })
 
