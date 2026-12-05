@@ -1,6 +1,7 @@
 # Response headers for Workers static assets (copied into dist/ by Vite).
-# Caching is left alone on purpose: everything revalidates (see docs/architecture.md, Deploy),
-# and the fonts under /assets/fonts/ keep their names when they are regenerated.
+# Caching: everything revalidates (see docs/architecture.md, Deploy) except the scripts and
+# stylesheets Vite names by their content hash, at the end of this file. The fonts under
+# /assets/fonts/ keep their names when they are regenerated, so they revalidate too.
 #
 # CSP: everything is same-origin except the JSA portraits (img) and the Cloudflare Web Analytics
 # beacon the edge injects (script from static.cloudflareinsights.com, beacons to /cdn-cgi/rum or
@@ -35,3 +36,11 @@
   X-Robots-Tag: noindex
 /results/*
   X-Robots-Tag: noindex
+
+# Vite's bundles carry a content hash in the name (index-KL0B4at4.js): a changed file is a new
+# URL, so a browser may keep one for a year without asking. Only .js and .css: nothing else
+# under /assets/ is hashed. Keep public/assets/ free of scripts and stylesheets.
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.css
+  Cache-Control: public, max-age=31536000, immutable
