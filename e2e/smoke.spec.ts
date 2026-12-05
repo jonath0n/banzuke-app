@@ -218,6 +218,38 @@ for (const lang of LANGS) {
   })
 }
 
+/**
+ * WCAG 2.5.8: the stable under a name is a line of small type, about 16px tall. Its button
+ * reaches 24px with padding the layout does not see, and the whole of that height takes the
+ * click (the line clips its overflow, so the box alone would not prove it).
+ */
+test('the stable button is a 24px target', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await open(page, '?lang=en')
+  // The rows rise in once per load; a moving row is not where it was measured
+  await page.locator('main[data-entered]').waitFor()
+  const report = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll<HTMLElement>('button[aria-label$=" stable"]')]
+    let shortest = Infinity
+    let missed = 0
+    for (const button of buttons) {
+      const r = button.getBoundingClientRect()
+      if (r.width === 0) continue
+      shortest = Math.min(shortest, r.height)
+      button.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const box = button.getBoundingClientRect()
+      const x = box.left + box.width / 2
+      for (const y of [box.top + 1, box.bottom - 1]) {
+        if (document.elementFromPoint(x, y) !== button) missed++
+      }
+    }
+    return { count: buttons.length, shortest, missed }
+  })
+  expect(report.count).toBeGreaterThan(40)
+  expect(report.shortest).toBeGreaterThanOrEqual(24)
+  expect(report.missed, 'top and bottom edges take the click').toBe(0)
+})
+
 test('in season the strip, the hoshitori and the card are on', async ({ page }) => {
   test.skip(
     DECIDED === 0,

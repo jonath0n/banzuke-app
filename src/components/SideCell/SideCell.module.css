@@ -155,7 +155,11 @@
 .detail {
   display: none;
   max-width: 100%;
-  margin-block-start: 0.1rem;
+  /* Room for the stable button's 24px target (below). The line clips its overflow, so the
+     room is padding here, taken back in margin: the row is no taller for it. Most of it is
+     under the line, where the row has 12px to spare; above, the name is 2px away. */
+  padding-block: var(--space-1) var(--space-2);
+  margin-block: calc(0.1rem - var(--space-1)) calc(-1 * var(--space-2));
   margin-inline-start: calc(1.35rem + var(--space-2));
   font-size: var(--text-sm);
   color: var(--muted);
@@ -188,7 +192,9 @@
   color: inherit;
   background: none;
   border: 0;
-  padding: 0;
+  /* WCAG 2.5.8: a 16px line of type, 24px and more to press. The layout does not see it. */
+  padding: var(--space-1) 0 var(--space-2);
+  margin-block: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
   cursor: pointer;
   text-underline-offset: 0.15em;
 }
