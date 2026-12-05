@@ -81,6 +81,24 @@ export function useArchiveIndex(): ArchiveIndex | null {
   return index
 }
 
+/**
+ * True once the index has answered, found or not. `useArchiveIndex` cannot say: null is both
+ * "still loading" and "there is none", and the first draw waits only for the former.
+ */
+export function useArchiveIndexSettled(): boolean {
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    loadArchiveIndex().then(() => {
+      if (!cancelled) setSettled(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return settled
+}
+
 export interface ArchivedBanzukeState {
   status: 'idle' | 'loading' | 'ready' | 'unavailable'
   archive: ArchivedBanzuke | null

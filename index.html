@@ -37,6 +37,8 @@
     <meta name="application-name" content="Banzuke" />
     <!-- The banzuke the app fetches first (useBanzuke's DATA_URL): start it with the HTML, not after the JS -->
     <link rel="preload" as="fetch" href="%BASE_URL%latest-banzuke.json" crossorigin />
+    <!-- The archive index brings the tournament picker; the first draw waits for it (App.tsx) -->
+    <link rel="preload" as="fetch" href="%BASE_URL%banzuke/index.json" crossorigin />
     <!-- Portraits are loaded only when a dialog opens: resolve the host early, connect on demand -->
     <link rel="dns-prefetch" href="https://www.sumo.or.jp" />
     <link

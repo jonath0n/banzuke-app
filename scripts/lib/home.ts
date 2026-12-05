@@ -129,7 +129,7 @@ export function renderNoscriptFacts(data: BanzukeSet, results: ResultsFile | nul
 /**
  * The built index.html with the dated title (and its og/twitter copies) and the facts filled in,
  * and, while the tournament has a results file, a preload for it beside the banzuke's: the app
- * waits for it before the first draw (App.tsx, RESULTS_WAIT_MS), so it should not start late.
+ * waits for it before the first draw (App.tsx, FIRST_DRAW_WAIT_MS), so it should not start late.
  */
 export function injectHome(html: string, data: BanzukeSet, results: ResultsFile | null): string {
   const title = escapeHtml(homeTitle(data))

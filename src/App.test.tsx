@@ -89,6 +89,15 @@ describe('App', () => {
     )
   })
 
+  it('keeps the screen-reader announcements outside <main>', () => {
+    render(<App />)
+    // One painted child in <main> before the sheet is drawn, even a hidden one, makes the
+    // first draw count as a layout shift of the whole of it.
+    const live = document.querySelector('[role="status"].visually-hidden')
+    expect(live).not.toBeNull()
+    expect(screen.getByRole('main')).not.toContainElement(live as HTMLElement)
+  })
+
   it('loads behind a skeleton of the list when the banzuke is slow', async () => {
     const fetchDefault = vi.mocked(fetch).getMockImplementation()!
     let release: () => void = () => undefined
