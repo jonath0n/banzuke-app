@@ -4,6 +4,7 @@ import {
   formatDate,
   formatDateRange,
   formatDateTime,
+  formatMonthDay,
   formatRelativeTime,
   getTournamentStatus,
 } from '../../utils/dates'
@@ -95,8 +96,9 @@ export function Hero({
     : language === 'jp'
       ? bashoLabel(basho, 'jp')
       : `${basho.name.en} ${basho.year}`
-  const finished = basho ? getTournamentStatus(basho, now).kind === 'finished' : false
-  const nextText = next && finished ? nextBashoText(next, language) : null
+  const phase = basho ? getTournamentStatus(basho, now).kind : 'unknown'
+  const finished = phase === 'finished'
+  const nextText = next && finished ? nextBashoText(next, language, now) : null
   const venue = basho ? getVenue(basho.month) : null
   const dates = basho ? formatDateRange(basho.startDate, basho.endDate, language) : ''
   const announced = basho?.announcedAt ? formatDateTime(basho.announcedAt, language) : ''
@@ -158,6 +160,17 @@ export function Hero({
       provenance.push(checked ? `${strings.dataFrom}${comma}${label(checked)}` : strings.dataFrom)
     }
   }
+
+  // From the announcement until day 1 the sheet itself is the news: the headline slot, empty
+  // until there is a champion, says so under a 新番付 stamp. Pressed once per page load, like
+  // the 優勝 stamp: coming back from an archived sheet sets it in place.
+  const isNew = phase === 'upcoming' && !champion
+  const [newPress, setNewPress] = useState<'idle' | 'pressing' | 'done'>('idle')
+  if (isNew && newPress === 'idle') setNewPress('pressing')
+  else if (!isNew && newPress === 'pressing') setNewPress('done')
+  const newHeadline = isNew
+    ? strings.headlineNew(basho?.announcedAt ? formatMonthDay(basho.announcedAt, language) : '')
+    : ''
 
   const headline = champion
     ? strings.headlineYusho(champion, championRecord ? scoreLabel(championRecord, language) : '')
@@ -237,6 +250,23 @@ export function Hero({
           )}
         </div>
 
+        {isNew && (
+          <div className={styles.headline}>
+            <p className={styles.champion}>
+              <span
+                className={styles.stamp}
+                data-stamp="new"
+                data-press={newPress === 'pressing' || undefined}
+                lang="ja"
+                aria-hidden={language === 'jp' ? undefined : true}
+              >
+                新番付
+              </span>
+              <span className={styles.championText}>{newHeadline}</span>
+            </p>
+          </div>
+        )}
+
         {champion && (
           <div className={styles.headline}>
             <p className={styles.champion}>
@@ -273,6 +303,12 @@ export function Hero({
           <p className={styles.next}>
             {nextText.tournament}
             {nextText.banzuke && `${language === 'jp' ? '' : ' '}${nextText.banzuke}`}
+            {nextText.banzuke && nextText.wait && (
+              <>
+                {language === 'jp' ? '' : ' '}
+                <span className={styles.wait}>{nextText.wait}</span>
+              </>
+            )}
           </p>
         )}
 

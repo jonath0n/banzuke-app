@@ -48,6 +48,20 @@ export function formatDate(value: string | Date | null | undefined, lang: Langua
   }).format(date)
 }
 
+/** "Sep 13" / "9月13日": a day in the year everyone is already reading about */
+export function formatMonthDay(
+  value: string | Date | null | undefined,
+  lang: Language = 'en'
+): string {
+  const date = toDate(value)
+  if (!date) return ''
+  return new Intl.DateTimeFormat(localeFor(lang), {
+    timeZone: JST_TIME_ZONE,
+    month: lang === 'jp' ? 'long' : 'short',
+    day: 'numeric',
+  }).format(date)
+}
+
 /** "Sep 13 – 27, 2026" / "2026年9月13日～27日" */
 export function formatDateRange(
   start: string | Date | null | undefined,
@@ -124,6 +138,12 @@ export function jstHour(date: Date = new Date()): number {
 export function jstDayIndex(date: Date): number {
   const { year, month, day } = jstParts(date)
   return Math.floor(Date.UTC(year, month - 1, day) / MS_PER_DAY)
+}
+
+/** Whole Tokyo days from `now` to a JST date: 0 today, 1 tomorrow, negative once past. */
+export function daysUntilJst(date: string, now: Date = new Date()): number | null {
+  const day = parseJst(date)
+  return day ? jstDayIndex(day) - jstDayIndex(now) : null
 }
 
 export type TournamentStatus =

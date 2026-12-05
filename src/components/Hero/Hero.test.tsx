@@ -116,20 +116,17 @@ describe('Hero', () => {
 
   it('names the next tournament once this one is over', () => {
     renderHero('2026-10-05T00:00:00Z', 'en', undefined, kyushu)
-    expect(
-      screen.getByText(
-        /^Next: November tournament \(Kyushu\), Fukuoka Kokusai Center, Nov 8\s–\s22, 2026\. Banzuke out Oct 26, 2026\.$/
-      )
-    ).toBeInTheDocument()
+    // The count is its own element (semibold); the line reads as one sentence run
+    expect(screen.getByText('In 21 days.').parentElement).toHaveTextContent(
+      /^Next: November tournament \(Kyushu\), Fukuoka Kokusai Center, Nov 8\s–\s22, 2026\. Banzuke out Oct 26, 2026\. In 21 days\.$/
+    )
   })
 
   it('names it in Japanese', () => {
     renderHero('2026-10-05T00:00:00Z', 'jp', undefined, kyushu)
-    expect(
-      screen.getByText(
-        /^次場所：令和八年十一月場所、福岡国際センター、.*番付発表は2026年10月26日。$/
-      )
-    ).toBeInTheDocument()
+    expect(screen.getByText('あと21日。').parentElement).toHaveTextContent(
+      /^次場所：令和八年十一月場所、福岡国際センター、.*番付発表は2026年10月26日。あと21日。$/
+    )
   })
 
   it('leaves the banzuke day out until the JSA has set it', () => {
@@ -200,6 +197,32 @@ describe('Hero', () => {
     expect(screen.getByText('Technique').parentElement).toHaveTextContent('Technique Wakatakakage')
     expect(screen.queryByText('Outstanding Performance')).toBeNull()
     expect(screen.getByText('Juryo yusho: Hoshoryu')).toBeInTheDocument()
+  })
+
+  it('headlines a new banzuke, stamped 新番付, from its announcement until day 1', () => {
+    const { container } = renderHero('2026-09-01T12:00:00Z')
+    expect(screen.getByText('New banzuke, out Aug 31')).toBeInTheDocument()
+    const stamp = container.querySelector('[data-stamp="new"]')
+    expect(stamp).toHaveTextContent('新番付')
+    expect(stamp).toHaveAttribute('lang', 'ja')
+    // In English the headline says it; the stamp is the same word in Japanese
+    expect(stamp).toHaveAttribute('aria-hidden', 'true')
+    expect(stamp).toHaveAttribute('data-press')
+  })
+
+  it('reads the stamp as the headline’s first word in Japanese', () => {
+    const { container } = renderHero('2026-09-01T12:00:00Z', 'jp')
+    const stamp = container.querySelector('[data-stamp="new"]')
+    expect(stamp).not.toHaveAttribute('aria-hidden')
+    expect(stamp?.parentElement).toHaveTextContent('新番付8月31日発表')
+  })
+
+  it('has no new-banzuke headline once the tournament is on or over', () => {
+    for (const now of ['2026-09-13T03:00:00Z', '2026-10-05T00:00:00Z']) {
+      const { container, unmount } = renderHero(now)
+      expect(container.querySelector('[data-stamp="new"]')).toBeNull()
+      unmount()
+    }
   })
 
   it('shows no headline while the yusho is open', () => {
