@@ -246,7 +246,7 @@ export type Strings = typeof en
 const jp: Strings = {
   appTitle: '大相撲 番付表',
   standfirst:
-    '番付は、日本相撲協会が本場所ごとに発表する力士の順位表です。幕内から序ノ口まで、英語と日本語で、前場所からの昇降とともに。',
+    '番付は、日本相撲協会が本場所ごとに発表する力士の順位表です。幕内から序ノ口までの全力士の番付を、英語と日本語で、前場所からの昇降とあわせて見られます。',
   standfirstGuide: '番付の見方',
   homeTitle: (basho: string) => `大相撲 番付表 · ${basho}`,
   skipLink: '番付表へ移動',
@@ -263,7 +263,8 @@ const jp: Strings = {
   nextTournament: (name: string, venue: string, dates: string) =>
     `次場所：${name}、${venue}、${dates}。`,
   nextBanzuke: (date: string) => `番付発表は${date}。`,
-  nextWait: (days: number) => (days === 0 ? '本日。' : days === 1 ? '明日。' : `あと${days}日。`),
+  nextWait: (days: number) =>
+    days === 0 ? '本日です。' : days === 1 ? '明日です。' : `あと${days}日です。`,
   dataFrom: '番付：日本相撲協会',
   checked: (relative: string) => `${relative}に更新`,
   resultsUpdated: (relative: string) => `星取：sumo-api.com（${relative}に更新）`,

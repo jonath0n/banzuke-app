@@ -36,13 +36,13 @@ describe('the line that names the next tournament', () => {
     const at = (iso: string, language: 'en' | 'jp' = 'en') =>
       nextBashoText(hatsu, language, new Date(iso)).wait
     expect(at('2026-12-05T03:00:00Z')).toBe('In 16 days.')
-    expect(at('2026-12-05T03:00:00Z', 'jp')).toBe('あと16日。')
+    expect(at('2026-12-05T03:00:00Z', 'jp')).toBe('あと16日です。')
     // 20 December in Tokyo from 15:00 UTC on the 19th
     expect(at('2026-12-19T14:59:00Z')).toBe('In 2 days.')
     expect(at('2026-12-19T15:00:00Z')).toBe('Tomorrow.')
-    expect(at('2026-12-19T15:00:00Z', 'jp')).toBe('明日。')
+    expect(at('2026-12-19T15:00:00Z', 'jp')).toBe('明日です。')
     expect(at('2026-12-20T15:00:00Z')).toBe('Today.')
-    expect(at('2026-12-20T15:00:00Z', 'jp')).toBe('本日。')
+    expect(at('2026-12-20T15:00:00Z', 'jp')).toBe('本日です。')
   })
 
   it('stops counting once the day has passed, and never counts without a date or a clock', () => {
