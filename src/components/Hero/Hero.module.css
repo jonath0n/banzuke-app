@@ -312,3 +312,11 @@
     font-size: var(--text-md);
   }
 }
+
+/* The narrowest phones: the wordmark and the switch fill the band between them, and the 番付
+   box (decoration; the wordmark has just said it) slid under the switch. It steps aside. */
+@media (max-width: 400px) {
+  .seal {
+    display: none;
+  }
+}

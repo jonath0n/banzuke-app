@@ -184,6 +184,40 @@ test('keyboard: the arrows walk the List and the dialog opens on the name', asyn
   await expect(page.locator('button[data-id]:focus')).toHaveCount(1)
 })
 
+/**
+ * The band at its narrowest: the wordmark and the language switch share 336px. The wordmark does
+ * not wrap and the 番付 box does not shrink, so the box once slid under the switch. Document
+ * overflow cannot see that: the overlap is inside the viewport.
+ */
+for (const lang of LANGS) {
+  test(`the masthead keeps clear of the language switch at 360px in ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await open(page, `?lang=${lang}`)
+    const boxes = await page.evaluate(() => {
+      const box = (el: Element | null) => {
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return r.width === 0 ? null : { left: r.left, right: r.right }
+      }
+      return {
+        wordmark: box(document.querySelector('header h1')),
+        seal: box(document.querySelector('header h1 + span')),
+        toggle: box(document.querySelector('header [role="group"]')),
+      }
+    })
+    expect(boxes.wordmark && boxes.toggle).toBeTruthy()
+    expect(boxes.wordmark!.right, 'wordmark ends before the switch').toBeLessThanOrEqual(
+      boxes.toggle!.left
+    )
+    // The box is decoration: it may step aside, but it may not be cut off
+    if (boxes.seal) {
+      expect(boxes.seal.right, '番付 box ends before the switch').toBeLessThanOrEqual(
+        boxes.toggle!.left
+      )
+    }
+  })
+}
+
 test('in season the strip, the hoshitori and the card are on', async ({ page }) => {
   test.skip(
     DECIDED === 0,
