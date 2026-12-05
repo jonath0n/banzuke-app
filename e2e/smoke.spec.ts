@@ -248,3 +248,34 @@ test('keyboard: the picker keeps focus and the List keeps it clear of the tier b
     expect(hidden, `step ${i}: focused wrestler under a tier bar`).toBe(false)
   }
 })
+
+/**
+ * The first draw holds the sheet until the results are in, and the masthead grows when it lands.
+ * Nothing painted may sit under it while it does: a single hidden child in <main> made the whole
+ * of <main> count as shifted (CLS 0.1 on a desktop, 0.23 on a phone).
+ */
+for (const width of WIDTHS) {
+  test(`the first draw does not shift the page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.addInitScript(() => {
+      const w = window as unknown as { __cls: number }
+      w.__cls = 0
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const shift = entry as unknown as { value: number; hadRecentInput: boolean }
+          if (!shift.hadRecentInput) w.__cls += shift.value
+        }
+      }).observe({ type: 'layout-shift', buffered: true })
+    })
+    // The archive index brings the tournament picker, a row of its own on a phone: late, it
+    // pushed the sheet down. The first draw waits for it too.
+    await page.route('**/banzuke/index.json', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      await route.continue()
+    })
+    await open(page, '')
+    await page.locator('main[data-entered]').waitFor()
+    const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls)
+    expect(cls, 'cumulative layout shift').toBeLessThan(0.02)
+  })
+}

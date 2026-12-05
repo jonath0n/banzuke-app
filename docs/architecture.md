@@ -29,12 +29,18 @@ Older links may carry `?view=` or `?guide=` from the removed Sheet view; both ar
   and `270x474` sizes exist upstream.
 - **The page draws once.** `index.html` preloads `latest-banzuke.json`, and the build adds a
   preload for the tournament's `results/<id>.json` while one exists (`scripts/lib/home.ts`).
-  In season `App` holds the first draw until the results file has answered, at most
-  `RESULTS_WAIT_MS` (1 s): the champion's headline arriving after the sheet pushed the whole page
-  down. The skeleton and the footer appear only after `SKELETON_DELAY_MS` (500 ms) of loading,
+  In season `App` holds the first draw until the results file has answered, and always until the
+  archive index has (`useArchiveIndexSettled`; `index.html` preloads it), at most
+  `FIRST_DRAW_WAIT_MS` (1 s): the champion's headline arriving after the sheet pushed the whole
+  page down, and on a phone so did the tournament picker, which the index brings as a row of its
+  own (0.04). The skeleton and the footer appear only after `SKELETON_DELAY_MS` (500 ms) of loading,
   so a quick load paints no interim state for the deck to push down either. Together these took
   the layout shift from 0.87 (desktop) and 0.15 (mobile) to 0. Don't show the skeleton
-  immediately again without measuring CLS.
+  immediately again without measuring CLS. For the same reason the screen-reader announcements
+  (`role="status"`, visually hidden) are the first thing in the app, above the masthead and
+  outside `<main>`: as `<main>`'s only child they made the browser count the whole of it as
+  shifted when the masthead grew (0.10 desktop, 0.23 mobile). Nothing painted goes in `<main>`
+  before the sheet is drawn, and the smoke spec measures the shift at every width.
 
 ## The List
 

@@ -17,7 +17,7 @@ import { useChanges } from './app/useChanges'
 import { useDocumentTitle } from './app/useDocumentTitle'
 import { useEverTrue } from './app/useEverTrue'
 import { useArchiveViewer } from './app/useArchiveViewer'
-import { useArchiveIndex } from './hooks/useArchive'
+import { useArchiveIndex, useArchiveIndexSettled } from './hooks/useArchive'
 import { BashoPicker } from './components/BashoPicker/BashoPicker'
 import { pickerFocusSelectors, type PickerControl } from './components/BashoPicker/focus'
 import { Hero } from './components/Hero/Hero'
@@ -64,11 +64,12 @@ const EMPTY: Rikishi[] = []
 /** How long the entrance cascade may run after the banzuke first renders. */
 const ENTRANCE_MS = 1200
 /**
- * In season the results file adds the champion's headline and the records. The first draw waits
- * for it (it is preloaded with the HTML), at most this long, so the page appears once instead of
- * growing under the reader: the headline arriving late pushed the whole sheet down.
+ * In season the results file adds the champion's headline and the records, and the archive index
+ * adds the tournament picker (a row of its own on a phone). The first draw waits for both (they
+ * are preloaded with the HTML), at most this long, so the page appears once instead of growing
+ * under the reader: either one arriving late pushed the whole sheet down.
  */
-const RESULTS_WAIT_MS = 1000
+const FIRST_DRAW_WAIT_MS = 1000
 /**
  * The skeleton (and the footer under it) appear only when loading is slow. The data is preloaded
  * with the HTML and nearly always lands first; a skeleton painted under a short masthead was then
@@ -112,6 +113,7 @@ function AppContent() {
 
   // ?basho= shows an earlier tournament from the archive in place of the live one.
   const archiveIndex = useArchiveIndex()
+  const archiveIndexSettled = useArchiveIndexSettled()
   const liveBashoId = live.data?.makuuchi.basho.id ?? null
 
   // The divisions below Juryo come from their own file, fetched when something
@@ -183,19 +185,20 @@ function AppContent() {
   } = useResultsOverlay(banzuke, phase, resultsParam)
   // The first draw only: once the page has drawn, later loads (another tournament from the
   // picker, history) behave as before: the skeleton shows at once and nothing unmounts.
-  const [waitedForResults, setWaitedForResults] = useState(false)
+  const [waited, setWaited] = useState(false)
   const resultsExpected = banzuke !== null && phase.inSeason && resultsOn
   const resultsPending =
-    resultsExpected &&
-    !waitedForResults &&
-    (results.status === 'idle' || results.status === 'loading')
-  const drawn = useEverTrue(banzuke !== null && !resultsPending)
-  const holding = !drawn && resultsPending
+    resultsExpected && (results.status === 'idle' || results.status === 'loading')
+  const indexPending = banzuke !== null && !archiveIndexSettled
+  const firstDrawPending = !waited && (resultsPending || indexPending)
+  const drawn = useEverTrue(banzuke !== null && !firstDrawPending)
+  const holding = !drawn && firstDrawPending
+  const awaited = resultsExpected || indexPending
   useEffect(() => {
-    if (drawn || !resultsExpected || waitedForResults) return
-    const timer = window.setTimeout(() => setWaitedForResults(true), RESULTS_WAIT_MS)
+    if (drawn || !awaited || waited) return
+    const timer = window.setTimeout(() => setWaited(true), FIRST_DRAW_WAIT_MS)
     return () => window.clearTimeout(timer)
-  }, [drawn, resultsExpected, waitedForResults])
+  }, [drawn, awaited, waited])
 
   const [slowLoad, setSlowLoad] = useState(false)
   useEffect(() => {
@@ -307,6 +310,11 @@ function AppContent() {
 
   return (
     <>
+      {/* Outside <main>, and above everything that changes height: one painted child in an
+          otherwise empty <main> made the first draw count as a layout shift of the whole sheet. */}
+      <div role="status" className="visually-hidden">
+        {announcement}
+      </div>
       {/* Focuses the sheet without writing #main into the URL: a hash entry there made
           the dialog's history.back() land focus on <main>, not the wrestler (2.4.3). */}
       <a
@@ -329,9 +337,6 @@ function AppContent() {
         rankById={rankById}
       />
       <main id="main" tabIndex={-1} data-entered={entered || undefined}>
-        <div role="status" className="visually-hidden">
-          {announcement}
-        </div>
         {(status === 'loading' || holding) && showChrome && <BanzukeGridSkeleton />}
         {!holding && (
           <>
