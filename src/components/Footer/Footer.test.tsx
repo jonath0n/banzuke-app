@@ -43,7 +43,7 @@ describe('Footer', () => {
   it('explains how to read the banzuke, in the reader’s language', () => {
     renderFooter('en')
     const guide = screen.getByRole('region', { name: 'Reading the banzuke' })
-    expect(guide).toHaveTextContent(/ranking sheet for a grand sumo tournament/)
+    expect(guide).toHaveTextContent(/official rankings for a grand sumo tournament/)
     expect(guide).toHaveTextContent(/kachi-koshi/)
   })
 

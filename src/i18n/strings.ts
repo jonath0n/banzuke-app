@@ -13,10 +13,14 @@ const en = {
   appTitle: 'Grand Sumo Banzuke',
   /** Opens with what the word means: most searches for "banzuke" are asking that. */
   standfirst:
-    'The banzuke (番付) is the ranking sheet the Japan Sumo Association publishes before each grand sumo tournament. Here: every rank in all six divisions, in English and Japanese, with each wrestler’s move since the last one.',
+    'The banzuke (番付) is the official sumo ranking sheet, published by the Japan Sumo Association before each grand sumo tournament. Here: every rank in all six divisions, in English and Japanese, with each wrestler’s move since the last one.',
   standfirstGuide: 'How to read it',
-  /** The home page's title, which is also what search results show: dated, with the Japanese term. */
-  homeTitle: (basho: string) => `Grand Sumo Banzuke · ${basho} Rankings · 大相撲番付`,
+  /**
+   * The home page's title, which is also what search results show: the name people who know the
+   * word search for, the phrase people who do not ("sumo rankings"), the date, the Japanese term.
+   * At most 60 characters in every month (scripts/lib/home.test.ts).
+   */
+  homeTitle: (basho: string) => `Grand Sumo Banzuke: Sumo Rankings, ${basho} · 大相撲番付`,
   skipLink: 'Skip to the banzuke',
   scrollToTop: 'Scroll to top',
   languageGroup: 'Language selection',
@@ -226,8 +230,8 @@ const en = {
   footerRights: (year: number) => `© ${year} Jon Allen. All Rights Reserved.`,
   guideHeading: 'Reading the banzuke',
   guide: [
-    'The banzuke is the ranking sheet for a grand sumo tournament. The Japan Sumo Association publishes it about two weeks before each of the six tournaments a year: Tokyo in January, May and September, Osaka in March, Nagoya in July and Fukuoka in November.',
-    'Wrestlers rank from Yokozuna down through Ozeki, Sekiwake, Komusubi and the numbered Maegashira, across six divisions from Makuuchi to Jonokuchi. At each rank the East side is listed first and stands a half step above the West.',
+    'The banzuke is the sumo ranking sheet: the official rankings for a grand sumo tournament. The Japan Sumo Association publishes it about two weeks before each of the six tournaments a year: Tokyo in January, May and September, Osaka in March, Nagoya in July and Fukuoka in November.',
+    'Wrestlers rank from Yokozuna down through Ozeki, Sekiwake, Komusubi and the numbered Maegashira, across six divisions: Makuuchi, Juryo, Makushita, Sandanme, Jonidan and Jonokuchi. At each rank the East side is listed first and stands a half step above the West.',
     'A majority of wins (kachi-koshi) usually means a rise on the next banzuke and a losing record (make-koshi) a fall; ▲ and ▼ show the move since the last tournament. During a tournament ○ is a win and ● a loss, □ and ■ a forfeit win or loss, and 休 a day absent. A record of three numbers counts wins, losses and absences. The best record in each division takes the yusho, the championship.',
   ],
 }
@@ -429,7 +433,7 @@ const jp: Strings = {
   guideHeading: '番付の見方',
   guide: [
     '番付は大相撲の本場所の順位表です。日本相撲協会が年六場所それぞれの約二週間前に発表します。一月・五月・九月は東京、三月は大阪、七月は名古屋、十一月は福岡で開かれます。',
-    '力士は横綱を頂点に大関・関脇・小結・前頭と続き、幕内から序ノ口まで六つの段に分かれます。同じ地位では東が先に書かれ、西より半枚上です。',
+    '力士は横綱を頂点に大関・関脇・小結・前頭と続き、幕内・十両・幕下・三段目・序二段・序ノ口の六つの段に分かれます。同じ地位では東が先に書かれ、西より半枚上です。',
     '勝ち越しなら次の番付で上がり、負け越しなら下がるのが基本で、▲▼は前場所からの昇降を表します。場所中は○が勝ち、●が負け（不戦勝・不戦敗は□・■、休場は休）で、各段で最も成績の良い力士が優勝します。',
   ],
 }

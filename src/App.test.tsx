@@ -96,7 +96,7 @@ describe('App', () => {
     render(<App />)
     expect(await screen.findByRole('button', { name: /Hoshoryu, East/ })).toBeInTheDocument()
     await waitFor(() =>
-      expect(document.title).toBe('Grand Sumo Banzuke · September 2026 (Aki) Rankings · 大相撲番付')
+      expect(document.title).toBe('Grand Sumo Banzuke: Sumo Rankings, September 2026 · 大相撲番付')
     )
   })
 
@@ -278,7 +278,7 @@ describe('App', () => {
     await waitFor(() => expect(document.title).toBe('Hoshoryu · Grand Sumo Banzuke'))
     await user.click(screen.getByRole('button', { name: 'Close wrestler details' }))
     await waitFor(() =>
-      expect(document.title).toBe('Grand Sumo Banzuke · September 2026 (Aki) Rankings · 大相撲番付')
+      expect(document.title).toBe('Grand Sumo Banzuke: Sumo Rankings, September 2026 · 大相撲番付')
     )
   })
 

@@ -39,7 +39,7 @@ const page = `<title>Grand Sumo Banzuke</title>
 
 describe('the home page before JavaScript', () => {
   it('titles the page as the app does: dated, with the Japanese term', () => {
-    expect(homeTitle(data)).toBe('Grand Sumo Banzuke · September 2026 (Aki) Rankings · 大相撲番付')
+    expect(homeTitle(data)).toBe('Grand Sumo Banzuke: Sumo Rankings, September 2026 · 大相撲番付')
   })
 
   it('states the tournament and lists every Makuuchi rank, East and West', () => {
@@ -73,7 +73,9 @@ describe('the home page before JavaScript', () => {
 
   it('says the top of the sheet in a sentence and carries the reading guide in both languages', () => {
     const html = renderNoscriptFacts(data, null)
-    expect(html).toMatch(/<p>Top of the banzuke\. Yokozuna: Hoshoryu, Onosato\./)
+    expect(html).toMatch(
+      /<p>Sumo rankings, September 2026: the top of the banzuke\. Yokozuna: Hoshoryu, Onosato\./
+    )
     expect(html).toContain('<h2 lang="en">Reading the banzuke</h2>')
     expect(html).toContain('<h2 lang="ja">番付の見方</h2>')
     expect(html).toMatch(/<p lang="ja">番付は大相撲の本場所の順位表です/)
@@ -108,13 +110,13 @@ describe('the home page before JavaScript', () => {
   describe('the description a search result shows', () => {
     it('fits the season', () => {
       expect(homeDescription(data, null, BEFORE, null)).toBe(
-        'Sumo banzuke (番付) for September 2026: every rank in all six divisions, in English and Japanese. The tournament starts Sep 13, 2026. Unofficial.'
+        'Sumo rankings (banzuke, 番付) for September 2026: every rank in all six divisions, in English and Japanese. The tournament starts Sep 13, 2026. Unofficial.'
       )
       expect(homeDescription(data, makeResultsFile({ day: 8 }), DURING, kyushu)).toBe(
-        'Sumo banzuke (番付) for September 2026: all six divisions in English and Japanese, with daily results and rank changes. Unofficial.'
+        'Sumo rankings (banzuke, 番付) for September 2026: all six divisions in English and Japanese, with daily results and rank changes. Unofficial.'
       )
       expect(homeDescription(data, final, AFTER, kyushu)).toBe(
-        'Sumo banzuke (番付) for September 2026: all six divisions in English and Japanese, with final results. Next banzuke: Oct 26, 2026. Unofficial.'
+        'Sumo rankings (banzuke, 番付) for September 2026: all six divisions in English and Japanese, with final results. Next banzuke: Oct 26, 2026. Unofficial.'
       )
     })
 
@@ -122,7 +124,7 @@ describe('the home page before JavaScript', () => {
       const others = makeResultsFile({ bashoId: 636, day: 15, yusho: { makuuchi: 4227 } })
       for (const results of [null, others, makeResultsFile({ day: 14 })]) {
         expect(homeDescription(data, results, AFTER, kyushu)).toBe(
-          'Sumo banzuke (番付) for September 2026: all six divisions in English and Japanese, with rank changes. Next banzuke: Oct 26, 2026. Unofficial.'
+          'Sumo rankings (banzuke, 番付) for September 2026: all six divisions in English and Japanese, with rank changes. Next banzuke: Oct 26, 2026. Unofficial.'
         )
       }
     })
@@ -157,7 +159,7 @@ describe('the home page before JavaScript', () => {
 
   it('fills the title, social titles, facts and the results preload into the built page', () => {
     const html = injectHome(page, data, makeResultsFile(), DURING, null)
-    const title = 'Grand Sumo Banzuke · September 2026 (Aki) Rankings · 大相撲番付'
+    const title = 'Grand Sumo Banzuke: Sumo Rankings, September 2026 · 大相撲番付'
     expect(html).toContain(`<title>${title}</title>`)
     expect(html).toContain(`<meta property="og:title" content="${title}" />`)
     expect(html).toContain(`<meta name="twitter:title" content="${title}" />`)

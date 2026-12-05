@@ -11,7 +11,7 @@ import { STRINGS } from '../../src/i18n/strings.ts'
 import { nextBasho, type ScheduledBasho } from '../../src/data/schedule.ts'
 import type { BanzukeSet, Basho, Rikishi } from '../../src/types/banzuke.ts'
 import { formatDate, getTournamentStatus } from '../../src/utils/dates.ts'
-import { bashoLabel, bashoLabelLong, groupRowsByRank } from '../../src/utils/formatting.ts'
+import { bashoLabel, bashoMonthYear, groupRowsByRank } from '../../src/utils/formatting.ts'
 import { nextBashoText } from '../../src/utils/nextBasho.ts'
 import { BASE } from './site.ts'
 import { escapeHtml } from './stubs.ts'
@@ -21,18 +21,14 @@ export const FACTS_MARKER = '<!-- banzuke-facts -->'
 
 /** The page title the app sets for the live sheet, so the raw HTML and the rendered page agree. */
 export function homeTitle(data: BanzukeSet): string {
-  return STRINGS.en.homeTitle(bashoLabelLong(data.makuuchi.basho, 'en'))
+  return STRINGS.en.homeTitle(bashoMonthYear(data.makuuchi.basho, 'en'))
 }
 
 const TOTAL_DAYS = 15
 
 /** "November 2026": how a search names a tournament. */
 function monthYear(basho: Basho): string {
-  const month = new Date(Date.UTC(basho.year, basho.month - 1, 1)).toLocaleString('en-US', {
-    month: 'long',
-    timeZone: 'UTC',
-  })
-  return `${month} ${basho.year}`
+  return bashoMonthYear(basho, 'en')
 }
 
 /** "26 October 2026" from a YYYY-MM-DD date or a JST timestamp that starts with one. */
@@ -63,7 +59,7 @@ export function homeDescription(
   next: ScheduledBasho | null = nextBasho(data.makuuchi.basho.id)
 ): string {
   const basho = data.makuuchi.basho
-  const open = `Sumo banzuke (番付) for ${monthYear(basho)}:`
+  const open = `Sumo rankings (banzuke, 番付) for ${monthYear(basho)}:`
   const status = getTournamentStatus(basho, now)
   if (status.kind === 'upcoming') {
     return `${open} every rank in all six divisions, in English and Japanese. The tournament starts ${formatDate(basho.startDate, 'en')}. Unofficial.`
@@ -176,7 +172,10 @@ export function renderNoscriptFacts(
       return `${escapeHtml(rank)}: ${names.join(', ')}`
     })
     .filter((s): s is string => s !== null)
-  if (sanyaku.length) lines.push(`<p>Top of the banzuke. ${sanyaku.join('. ')}.</p>`)
+  if (sanyaku.length)
+    lines.push(
+      `<p>Sumo rankings, ${monthYear(basho)}: the top of the banzuke. ${sanyaku.join('. ')}.</p>`
+    )
 
   const rows = groups.map((g) => {
     const rank = (g.east ?? g.west)?.rankName ?? g.name
@@ -186,8 +185,8 @@ export function renderNoscriptFacts(
     )}</span></th><td>${cell(g.west)}</td></tr>`
   })
   lines.push(
-    `<table><caption>Makuuchi banzuke, ${escapeHtml(
-      bashoLabel(basho, 'en')
+    `<table><caption>Makuuchi rankings (banzuke), ${escapeHtml(
+      monthYear(basho)
     )}</caption><thead><tr><th scope="col">East</th><th scope="col">Rank</th><th scope="col">West</th></tr></thead><tbody>${rows.join(
       ''
     )}</tbody></table>`
