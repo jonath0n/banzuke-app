@@ -37,6 +37,9 @@ const en = {
   nextTournament: (name: string, venue: string, dates: string) =>
     `Next: ${name}, ${venue}, ${dates}.`,
   nextBanzuke: (date: string) => `Banzuke out ${date}.`,
+  /** The wait for banzuke day, after nextBanzuke: the one date a fan counts down to off season */
+  nextWait: (days: number) =>
+    days === 0 ? 'Today.' : days === 1 ? 'Tomorrow.' : `In ${days} days.`,
   dataFrom: 'Banzuke from sumo.or.jp',
   checked: (relative: string) => `checked ${relative}`,
   resultsUpdated: (relative: string) => `results via sumo-api.com, updated ${relative}`,
@@ -100,6 +103,8 @@ const en = {
   archivePrevious: 'Previous tournament',
   archiveNext: 'Next tournament',
   headlineYusho: (name: string, score: string) => `Yusho: ${name} (${score})`,
+  /** From the announcement until day 1, beside the 新番付 stamp, which says it in Japanese */
+  headlineNew: (date: string) => (date ? `New banzuke, out ${date}` : 'New banzuke'),
   headlineJuryoYusho: (name: string) => `Juryo yusho: ${name}`,
   kadoban: 'Kadoban',
   kadobanLong: 'Kadoban: an eighth loss drops him from Ozeki',
@@ -258,6 +263,7 @@ const jp: Strings = {
   nextTournament: (name: string, venue: string, dates: string) =>
     `次場所：${name}、${venue}、${dates}。`,
   nextBanzuke: (date: string) => `番付発表は${date}。`,
+  nextWait: (days: number) => (days === 0 ? '本日。' : days === 1 ? '明日。' : `あと${days}日。`),
   dataFrom: '番付：日本相撲協会',
   checked: (relative: string) => `${relative}に更新`,
   resultsUpdated: (relative: string) => `星取：sumo-api.com（${relative}に更新）`,
@@ -310,6 +316,7 @@ const jp: Strings = {
   archivePrevious: '前の場所',
   archiveNext: '次の場所',
   headlineYusho: (name: string, score: string) => `優勝 ${name}（${score}）`,
+  headlineNew: (date: string) => (date ? `${date}発表` : '発表'),
   headlineJuryoYusho: (name: string) => `十両優勝 ${name}`,
   kadoban: '角番',
   kadobanLong: '角番：負け越せば大関から陥落',

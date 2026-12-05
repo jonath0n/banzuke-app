@@ -359,8 +359,10 @@ banzuke. Below 1200px the side boxes follow the sheet. The measure is held by wi
 The first viewport, top to bottom: the band; on newsprint the standfirst (what a banzuke is, in
 muted small type, ending in a link down to the guide); the deck line (the tournament as the
 page's `h2`, with its year · venue · dates · status badge); a 6px ink rule over the champion
-headline and prizes; once the tournament is over, one line in ink naming the next one and the
-day its banzuke is out; the provenance caption; search with the toggles and basho picker beside
+headline and prizes (from the banzuke's announcement until day 1, when there is no champion
+yet, the headline is the sheet itself: a 新番付 stamp and "New banzuke, out Oct 26"); once the
+tournament is over, one line in ink naming the next one and the day its banzuke is out, with
+the days left to it in semibold; the provenance caption; search with the toggles and basho picker beside
 it at ≥900px (beneath it below); the division tabs; the sheet.
 
 Every sheet row is a three-column grid, `1fr | --rail-width | 1fr`, laid out right to left so
@@ -486,7 +488,7 @@ Solid rectangles in `--band` with `--on-band` condensed 850 caps (mincho 700 in 
 the **promotion stamp** (新入幕 / New) beside a name, the **優勝 stamp** beside the champion's
 name on the sheet (a step up from the promotion stamp; on a phone, where the name line has no
 room, it moves to the score line), and, larger, beside the champion headline, where it is pressed once like a hanko (`stampPress`: down
-a touch large and askew, a slight give, square; a plain fade under reduced motion). **Kadoban** is the one outlined stamp: ink type in an inset
+a touch large and askew, a slight give, square; a plain fade under reduced motion). The **新番付 stamp** takes the same place and the same press from the banzuke's announcement until day 1, when the sheet itself is the news; the two never show together. **Kadoban** is the one outlined stamp: ink type in an inset
 1.5px ink frame, since the printed banzuke carries no such flag. The status badge in the deck is
 an ink block (outlined for "upcoming").
 

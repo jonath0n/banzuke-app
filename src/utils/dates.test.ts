@@ -3,6 +3,7 @@ import {
   formatDate,
   formatDateRange,
   formatDateTime,
+  formatMonthDay,
   formatRelativeTime,
   getTournamentStatus,
   jstDayIndex,
@@ -122,5 +123,14 @@ describe('formatRelativeTime', () => {
     expect(formatRelativeTime('2026-06-01T12:00:00Z', 'en', now)).toBe('3 months ago')
     expect(formatRelativeTime('2026-09-04T09:00:00Z', 'jp', now)).toBe('3 時間前')
     expect(formatRelativeTime(null, 'en', now)).toBe('')
+  })
+
+  describe('formatMonthDay', () => {
+    it('gives the day without its year, on the Tokyo calendar', () => {
+      expect(formatMonthDay('2026-08-31 06:00:00', 'en')).toBe('Aug 31')
+      expect(formatMonthDay('2026-08-31 06:00:00', 'jp')).toBe('8月31日')
+      expect(formatMonthDay(new Date('2026-12-20T15:00:00Z'), 'en')).toBe('Dec 21')
+      expect(formatMonthDay(null)).toBe('')
+    })
   })
 })

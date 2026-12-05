@@ -281,6 +281,12 @@
   color: var(--text);
 }
 
+/* The count to banzuke day: the one number a fan carries between tournaments */
+.wait {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .provenance {
   margin: var(--space-3) 0 0;
   font-size: var(--text-xs);
