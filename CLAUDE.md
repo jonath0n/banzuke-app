@@ -43,6 +43,7 @@ npm run fetch-stables    # stables on the sheet → public/stables.json (optiona
 npm run fetch-results    # in season: public/results/{id}.json from sumo-api
 npm run archive-banzuke  # public/banzuke/{id}.json + index from the snapshot
 npm run subset-fonts     # rebuild the NotoSerifJP subset faces, manifest and fonts-jp.css
+npm run render-og        # redraw public/og-image.png from design/og-image.html (Playwright)
 npm run make-sample      # derive public/sample-data.json (Makuuchi only, labelled)
 npm run backfill-archive # one-off: earlier tournaments from sumo-api
 npx tsx scripts/measure-upstream.ts  # tournament evening: CSV of when sumo-api and the site get the day
