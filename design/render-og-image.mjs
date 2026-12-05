@@ -1,7 +1,5 @@
 // Rasterizes design/og-image.html to public/og-image.png (1200×630).
-// Needs a Playwright install on the PATH: `npx playwright install chromium`,
-// then `node design/render-og-image.mjs` (or NODE_PATH=$(npm root -g) if
-// playwright is installed globally).
+// Run with `npm run render-og`; the first time, `npx playwright install chromium`.
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'

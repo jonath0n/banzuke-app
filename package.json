@@ -11,6 +11,7 @@
     "fetch-profiles": "tsx scripts/fetch-profiles.ts",
     "fetch-stables": "tsx scripts/fetch-stables.ts",
     "subset-fonts": "tsx scripts/subset-fonts.ts",
+    "render-og": "node design/render-og-image.mjs",
     "make-sample": "tsx scripts/make-sample.ts",
     "archive-banzuke": "tsx scripts/archive-banzuke.ts",
     "backfill-archive": "tsx scripts/backfill-archive.ts",
