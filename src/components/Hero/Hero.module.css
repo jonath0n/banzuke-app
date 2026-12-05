@@ -89,6 +89,22 @@
   color: var(--muted);
 }
 
+/* Down to "Reading the banzuke" in the footer: ink, underlined, as the footer's own links */
+.guideLink {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  /* --border is too faint to mark a link among muted text; the underline does that work */
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+  white-space: nowrap;
+}
+
+.guideLink:hover {
+  text-decoration-color: var(--text);
+}
+
 /* Tournament · venue · dates, then the status */
 .deck {
   display: flex;
@@ -113,7 +129,11 @@
   font-weight: 700;
 }
 
+/* The tournament is the page's second heading, set as the deck was: the size and weight
+   are the name's own (.bashoName), not the heading's */
 .name {
+  margin: 0;
+  font: inherit;
   color: var(--text);
 }
 
@@ -251,6 +271,14 @@
 
 .juryo {
   color: var(--muted);
+}
+
+/* Between tournaments: the next one and the day its banzuke is out, in ink under the headline */
+.next {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text);
 }
 
 .provenance {

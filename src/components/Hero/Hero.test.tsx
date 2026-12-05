@@ -1,10 +1,24 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LanguageProvider } from '../../contexts/LanguageContext'
+import type { ScheduledBasho } from '../../data/schedule'
 import { makeBanzuke, makeJuryoBanzuke, makeResultsFile } from '../../test/fixtures'
 import { Hero } from './Hero'
 
-function renderHero(now: string, lang: 'en' | 'jp' = 'en', resultsFetchedAt?: string) {
+/** The tournament after the fixture's September one, as the schedule would hold it. */
+const kyushu: ScheduledBasho = {
+  id: 638,
+  startDate: '2026-11-08',
+  endDate: '2026-11-22',
+  banzukeDate: '2026-10-26',
+}
+
+function renderHero(
+  now: string,
+  lang: 'en' | 'jp' = 'en',
+  resultsFetchedAt?: string,
+  next: ScheduledBasho | null = null
+) {
   vi.setSystemTime(new Date(now))
   window.history.replaceState({}, '', `/?lang=${lang}`)
   return render(
@@ -12,6 +26,7 @@ function renderHero(now: string, lang: 'en' | 'jp' = 'en', resultsFetchedAt?: st
       <Hero
         data={makeBanzuke({ fetchedAt: new Date(now).toISOString() })}
         resultsFetchedAt={resultsFetchedAt}
+        next={next}
       />
     </LanguageProvider>
   )
@@ -30,8 +45,10 @@ describe('Hero', () => {
   it('renders the title, the tournament deck and JST dates', () => {
     renderHero('2026-09-01T12:00:00Z')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Grand Sumo Banzuke')
-    expect(screen.getByText('September Grand Sumo Tournament')).toBeInTheDocument()
-    expect(screen.getByText(/\(Aki\)/)).toBeInTheDocument()
+    // The tournament heads the page under the wordmark, with its year: the dated searches land here
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+      'September Grand Sumo Tournament 2026 (Aki)'
+    )
     expect(screen.getByText(/Ryogoku Kokugikan, Tokyo/)).toBeInTheDocument()
     expect(screen.getByText(/Sep 13\s*[–-]\s*27, 2026/)).toBeInTheDocument()
     expect(
@@ -56,7 +73,7 @@ describe('Hero', () => {
 
   it('switches names and dates to Japanese', () => {
     renderHero('2026-09-01T12:00:00Z', 'jp')
-    expect(screen.getByText('九月場所')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('令和八年九月場所')
     expect(screen.getByText(/両国国技館（東京）/)).toBeInTheDocument()
     expect(screen.getByText(/2026年9月13日/)).toBeInTheDocument()
     expect(screen.getByText('初日まであと12日')).toBeInTheDocument()
@@ -74,6 +91,68 @@ describe('Hero', () => {
   it('reports the results freshness in Japanese', () => {
     renderHero('2026-09-20T03:00:00Z', 'jp', '2026-09-20T01:00:00Z')
     expect(screen.getByText(/星取：sumo-api.com（2\s?時間前に更新）/)).toBeInTheDocument()
+  })
+
+  it('opens by saying what a banzuke is, with a way down to the guide', () => {
+    renderHero('2026-09-01T12:00:00Z')
+    const standfirst = screen.getByText(/^The banzuke \(/).closest('p')!
+    expect(standfirst).toHaveTextContent(
+      /^The banzuke \(番付\) is the ranking sheet the Japan Sumo Association publishes before each grand sumo tournament\./
+    )
+    expect(standfirst.querySelector('[lang="ja"]')).toHaveTextContent('番付')
+    expect(screen.getByRole('link', { name: 'How to read it' })).toHaveAttribute(
+      'href',
+      '#guide-heading'
+    )
+  })
+
+  it('opens the same way in Japanese', () => {
+    renderHero('2026-09-01T12:00:00Z', 'jp')
+    expect(
+      screen.getByText(/^番付は、日本相撲協会が本場所ごとに発表する力士の順位表です。/)
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '番付の見方' })).toBeInTheDocument()
+  })
+
+  it('names the next tournament once this one is over', () => {
+    renderHero('2026-10-05T00:00:00Z', 'en', undefined, kyushu)
+    expect(
+      screen.getByText(
+        /^Next: November tournament \(Kyushu\), Fukuoka Kokusai Center, Nov 8\s–\s22, 2026\. Banzuke out Oct 26, 2026\.$/
+      )
+    ).toBeInTheDocument()
+  })
+
+  it('names it in Japanese', () => {
+    renderHero('2026-10-05T00:00:00Z', 'jp', undefined, kyushu)
+    expect(
+      screen.getByText(
+        /^次場所：令和八年十一月場所、福岡国際センター、.*番付発表は2026年10月26日。$/
+      )
+    ).toBeInTheDocument()
+  })
+
+  it('leaves the banzuke day out until the JSA has set it', () => {
+    renderHero('2026-10-05T00:00:00Z', 'en', undefined, { ...kyushu, banzukeDate: null })
+    expect(screen.getByText(/^Next: November tournament/)).toBeInTheDocument()
+    expect(screen.queryByText(/Banzuke out/)).toBeNull()
+  })
+
+  it('says nothing of the next tournament while this one is ahead or on, or when none is known', () => {
+    renderHero('2026-09-01T12:00:00Z', 'en', undefined, kyushu)
+    expect(screen.queryByText(/^Next:/)).toBeNull()
+    renderHero('2026-09-20T03:00:00Z', 'en', undefined, kyushu)
+    expect(screen.queryByText(/^Next:/)).toBeNull()
+    renderHero('2026-10-05T00:00:00Z')
+    expect(screen.queryByText(/^Next:/)).toBeNull()
+  })
+
+  it('dates the results by the last day once they are final, not by how long ago', () => {
+    renderHero('2026-10-05T00:00:00Z', 'en', '2026-09-27T17:00:00Z')
+    expect(
+      screen.getByText(/Banzuke from sumo.or.jp, results via sumo-api.com, final Sep 27, 2026/)
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/ago/)).toBeNull()
   })
 
   it('names the bundled sample data as such', () => {

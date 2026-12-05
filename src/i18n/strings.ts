@@ -11,8 +11,10 @@ import type { Division, Language, Side } from '../types/banzuke'
 
 const en = {
   appTitle: 'Grand Sumo Banzuke',
+  /** Opens with what the word means: most searches for "banzuke" are asking that. */
   standfirst:
-    'Every rank in all six divisions, in English and Japanese, with each wrestler’s move since the last tournament.',
+    'The banzuke (番付) is the ranking sheet the Japan Sumo Association publishes before each grand sumo tournament. Here: every rank in all six divisions, in English and Japanese, with each wrestler’s move since the last one.',
+  standfirstGuide: 'How to read it',
   /** The home page's title, which is also what search results show: dated, with the Japanese term. */
   homeTitle: (basho: string) => `Grand Sumo Banzuke · ${basho} Rankings · 大相撲番付`,
   skipLink: 'Skip to the banzuke',
@@ -34,6 +36,7 @@ const en = {
   dataFrom: 'Banzuke from sumo.or.jp',
   checked: (relative: string) => `checked ${relative}`,
   resultsUpdated: (relative: string) => `results via sumo-api.com, updated ${relative}`,
+  resultsFinal: (date: string) => `results via sumo-api.com, final ${date}`,
   sampleData: 'Bundled sample data',
   division: {
     makuuchi: 'Makuuchi',
@@ -232,7 +235,9 @@ export type Strings = typeof en
 
 const jp: Strings = {
   appTitle: '大相撲 番付表',
-  standfirst: '日本相撲協会発表の番付を、幕内から序ノ口まで英語と日本語で。',
+  standfirst:
+    '番付は、日本相撲協会が本場所ごとに発表する力士の順位表です。幕内から序ノ口まで、英語と日本語で、前場所からの昇降とともに。',
+  standfirstGuide: '番付の見方',
   homeTitle: (basho: string) => `大相撲 番付表 · ${basho}`,
   skipLink: '番付表へ移動',
   scrollToTop: 'ページの先頭へ',
@@ -251,6 +256,7 @@ const jp: Strings = {
   dataFrom: '番付：日本相撲協会',
   checked: (relative: string) => `${relative}に更新`,
   resultsUpdated: (relative: string) => `星取：sumo-api.com（${relative}に更新）`,
+  resultsFinal: (date: string) => `星取：sumo-api.com（${date}確定）`,
   sampleData: 'サンプルデータを表示中',
   division: {
     makuuchi: '幕内',

@@ -356,9 +356,12 @@ list, the day's bouts and the yusho race, so the evening's answer is level with 
 banzuke. Below 1200px the side boxes follow the sheet. The measure is held by width, not padding
 (1.5rem gutters, 0.75rem on a phone), so rules drawn on the boxes line up with their content.
 
-The first viewport, top to bottom: the band; on newsprint the deck line (tournament · venue ·
-dates · status badge); a 6px ink rule over the champion headline and prizes; search with the
-toggles and basho picker beside it at ≥900px (beneath it below); the division tabs; the sheet.
+The first viewport, top to bottom: the band; on newsprint the standfirst (what a banzuke is, in
+muted small type, ending in a link down to the guide); the deck line (the tournament as the
+page's `h2`, with its year · venue · dates · status badge); a 6px ink rule over the champion
+headline and prizes; once the tournament is over, one line in ink naming the next one and the
+day its banzuke is out; the provenance caption; search with the toggles and basho picker beside
+it at ≥900px (beneath it below); the division tabs; the sheet.
 
 Every sheet row is a three-column grid, `1fr | --rail-width | 1fr`, laid out right to left so
 East sits on the right as on the printed banzuke. The rail is 5.5rem, 8rem at ≥768px (where the
