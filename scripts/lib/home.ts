@@ -8,8 +8,11 @@ import type { ResultsFile } from '../../src/data/results.ts'
 import { resultsFileName, scoreLabel } from '../../src/data/results.ts'
 import { getVenue } from '../../src/constants/venues.ts'
 import { STRINGS } from '../../src/i18n/strings.ts'
-import type { BanzukeSet, Rikishi } from '../../src/types/banzuke.ts'
-import { bashoLabel, groupRowsByRank } from '../../src/utils/formatting.ts'
+import { nextBasho, type ScheduledBasho } from '../../src/data/schedule.ts'
+import type { BanzukeSet, Basho, Rikishi } from '../../src/types/banzuke.ts'
+import { formatDate, getTournamentStatus } from '../../src/utils/dates.ts'
+import { bashoLabel, bashoLabelLong, groupRowsByRank } from '../../src/utils/formatting.ts'
+import { nextBashoText } from '../../src/utils/nextBasho.ts'
 import { BASE } from './site.ts'
 import { escapeHtml } from './stubs.ts'
 
@@ -18,7 +21,61 @@ export const FACTS_MARKER = '<!-- banzuke-facts -->'
 
 /** The page title the app sets for the live sheet, so the raw HTML and the rendered page agree. */
 export function homeTitle(data: BanzukeSet): string {
-  return STRINGS.en.homeTitle(bashoLabel(data.makuuchi.basho, 'en'))
+  return STRINGS.en.homeTitle(bashoLabelLong(data.makuuchi.basho, 'en'))
+}
+
+const TOTAL_DAYS = 15
+
+/** "November 2026": how a search names a tournament. */
+function monthYear(basho: Basho): string {
+  const month = new Date(Date.UTC(basho.year, basho.month - 1, 1)).toLocaleString('en-US', {
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  return `${month} ${basho.year}`
+}
+
+/** "26 October 2026" from a YYYY-MM-DD date or a JST timestamp that starts with one. */
+function longDate(iso: string): string {
+  const [year, month, day] = iso.slice(0, 10).split('-').map(Number)
+  const name = new Date(Date.UTC(year, month - 1, 1)).toLocaleString('en-US', {
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  return `${day} ${name} ${year}`
+}
+
+/** This tournament's results, and whether its last day is in them. */
+function resultsOf(basho: Basho, results: ResultsFile | null) {
+  const live = results && results.bashoId === basho.id ? results : null
+  return { live, final: live !== null && live.day >= TOTAL_DAYS }
+}
+
+/**
+ * The description a search result prints under the title. It changes with the season, because
+ * what a reader wants does: when it starts, that results are coming in, or that they are final
+ * and when the next banzuke is out. Kept under 160 characters for every month (home.test.ts).
+ */
+export function homeDescription(
+  data: BanzukeSet,
+  results: ResultsFile | null,
+  now: Date,
+  next: ScheduledBasho | null = nextBasho(data.makuuchi.basho.id)
+): string {
+  const basho = data.makuuchi.basho
+  const open = `Sumo banzuke (番付) for ${monthYear(basho)}:`
+  const status = getTournamentStatus(basho, now)
+  if (status.kind === 'upcoming') {
+    return `${open} every rank in all six divisions, in English and Japanese. The tournament starts ${formatDate(basho.startDate, 'en')}. Unofficial.`
+  }
+  const all = `${open} all six divisions in English and Japanese,`
+  if (status.kind === 'live') return `${all} with daily results and rank changes. Unofficial.`
+  const { final } = resultsOf(basho, results)
+  const after =
+    status.kind === 'finished' && next?.banzukeDate
+      ? ` Next banzuke: ${formatDate(next.banzukeDate, 'en')}.`
+      : ''
+  return `${all} with ${final ? 'final results' : 'rank changes'}.${after} Unofficial.`
 }
 
 /** "8–22 November 2026" from two YYYY-MM-DD dates (already JST calendar days). */
@@ -39,10 +96,16 @@ function nameOf(r: Rikishi): string {
  * The tournament in sentences and a table: name, dates and venue; once decided, the yusho and
  * the special prizes; then every Makuuchi rank, East and West, with the record so far.
  */
-export function renderNoscriptFacts(data: BanzukeSet, results: ResultsFile | null): string {
+export function renderNoscriptFacts(
+  data: BanzukeSet,
+  results: ResultsFile | null,
+  now: Date = new Date(),
+  next: ScheduledBasho | null = nextBasho(data.makuuchi.basho.id)
+): string {
   const basho = data.makuuchi.basho
   const venue = getVenue(basho.month)
-  const live = results && results.bashoId === basho.id ? results : null
+  const { live, final } = resultsOf(basho, results)
+  const finished = getTournamentStatus(basho, now).kind === 'finished'
   const everyone = new Map(
     Object.values(data)
       .flatMap((b) => b?.rikishi ?? [])
@@ -61,8 +124,12 @@ export function renderNoscriptFacts(data: BanzukeSet, results: ResultsFile | nul
   lines.push(
     `<p>${dateRange(basho.startDate, basho.endDate)}${
       venue ? `, ${escapeHtml(venue.en)}` : ''
-    }.${basho.announcedAt ? ` Banzuke announced ${basho.announcedAt.slice(0, 10)}.` : ''}${
-      live && live.day > 0 ? ` Results through day ${live.day}.` : ''
+    }.${basho.announcedAt ? ` Banzuke announced ${longDate(basho.announcedAt)}.` : ''}${
+      !live || live.day <= 0
+        ? ''
+        : final
+          ? ` Final results (day ${TOTAL_DAYS} of ${TOTAL_DAYS}).`
+          : ` Results through day ${live.day} of ${TOTAL_DAYS}.`
     }</p>`
   )
   const champions: string[] = []
@@ -71,7 +138,8 @@ export function renderNoscriptFacts(data: BanzukeSet, results: ResultsFile | nul
     const r = id ? everyone.get(id) : undefined
     if (!r) continue
     champions.push(
-      `${STRINGS.en.division[division]} yusho: ${escapeHtml(r.rankName.en)} ${nameOf(r)}${record(r)}${
+      // Each line names its tournament: a reader that lifts one sentence keeps the context
+      `${STRINGS.en.division[division]} yusho, ${monthYear(basho)}: ${escapeHtml(r.rankName.en)} ${nameOf(r)}${record(r)}${
         live?.playoff?.[division]?.length ? ', after a playoff' : ''
       }.`
     )
@@ -84,6 +152,15 @@ export function renderNoscriptFacts(data: BanzukeSet, results: ResultsFile | nul
     })
     .filter((s): s is string => s !== null)
   if (prizes.length) lines.push(`<p>Special prizes (sansho): ${prizes.join('; ')}.</p>`)
+  // Between tournaments, what the Hero says under the headline: what is next, and when
+  if (finished && next) {
+    const say = (language: 'en' | 'jp') => {
+      const text = nextBashoText(next, language)
+      const gap = language === 'jp' ? '' : ' '
+      return escapeHtml(`${text.tournament}${text.banzuke ? `${gap}${text.banzuke}` : ''}`)
+    }
+    lines.push(`<p>${say('en')} <span lang="ja">${say('jp')}</span></p>`)
+  }
 
   // The top of the sheet as a sentence too: some text extractors drop tables.
   const groups = groupRowsByRank(data.makuuchi.rikishi)
@@ -127,12 +204,21 @@ export function renderNoscriptFacts(data: BanzukeSet, results: ResultsFile | nul
 }
 
 /**
- * The built index.html with the dated title (and its og/twitter copies) and the facts filled in,
+ * The built index.html with the dated title and the season's description (and their og/twitter
+ * copies) and the facts filled in,
  * and, while the tournament has a results file, a preload for it beside the banzuke's: the app
  * waits for it before the first draw (App.tsx, FIRST_DRAW_WAIT_MS), so it should not start late.
  */
-export function injectHome(html: string, data: BanzukeSet, results: ResultsFile | null): string {
+export function injectHome(
+  html: string,
+  data: BanzukeSet,
+  results: ResultsFile | null,
+  now: Date = new Date(),
+  next: ScheduledBasho | null = nextBasho(data.makuuchi.basho.id)
+): string {
   const title = escapeHtml(homeTitle(data))
+  const description = escapeHtml(homeDescription(data, results, now, next))
+  const content = (_: string, a: string, b: string) => `${a}${description}${b}`
   const href =
     results && results.bashoId === data.makuuchi.basho.id
       ? `${BASE}results/${resultsFileName(results.bashoId)}`
@@ -152,5 +238,8 @@ export function injectHome(html: string, data: BanzukeSet, results: ResultsFile 
       /(<meta\s+name="twitter:title"\s+content=")[^"]*(")/,
       (_, a: string, b: string) => `${a}${title}${b}`
     )
-    .replace(FACTS_MARKER, renderNoscriptFacts(data, results))
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, content)
+    .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, content)
+    .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/, content)
+    .replace(FACTS_MARKER, renderNoscriptFacts(data, results, now, next))
 }

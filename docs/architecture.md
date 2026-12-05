@@ -277,6 +277,20 @@ decided, and a plain Makuuchi table with records. Google renders the app; Bing o
 search crawlers never do, and for them this is the page. It mirrors the rendered page and is
 rebuilt on every data deploy. The sitemap's `<lastmod>` is the same `dataModified` date.
 
+The description (`homeDescription`, and its og/twitter copies) is written by the same step and
+follows the season: before the tournament it says when it starts, during it that results are
+coming in, and after it that they are final and when the next banzuke is out. The title spells
+the month out (`bashoLabelLong`), as a search for "banzuke november 2026" does; a test holds the
+title to 60 characters and the description to 160 for every month. `index.html` carries a plain
+description for the dev server only.
+
+**What comes next is kept by hand.** The snapshot knows only the tournament on the sheet, so
+`src/data/schedule.ts` lists the coming tournaments (first day, senshuraku, banzuke day) from
+the JSA's yearly schedule at https://www.sumo.or.jp/Admission/schedule/. Once a tournament is
+over, the Hero, the `<noscript>` facts and the description name the next one from it
+(`nextBashoText`), never on an archived sheet. Add a year when the JSA publishes it, usually in
+the autumn. A missing entry is safe: nothing is said, and the build warns.
+
 `public/_headers` sets HSTS, a CSP (same-origin, plus JSA portraits and the Cloudflare Web
 Analytics beacon), Permissions-Policy and friends; no inline script or `style` attribute is
 needed, so keep it that way. Unknown paths get `public/404.html` (`not_found_handling`).

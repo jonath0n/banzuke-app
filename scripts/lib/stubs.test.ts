@@ -74,6 +74,25 @@ describe('share pages', () => {
     expect(json).toContain('"name":"September Grand Sumo Tournament"')
   })
 
+  it('names the champion in the event once the last day is in', () => {
+    const description = (results: Parameters<typeof renderJsonLd>[1]) =>
+      (
+        JSON.parse(
+          renderJsonLd(data, results)
+            .replace(/^<script[^>]*>/, '')
+            .replace(/<\/script>$/, '')
+        ) as { '@graph': { description?: string }[] }
+      )['@graph'][2].description
+    const decided = makeResultsFile({ day: 15, yusho: { makuuchi: 4227 } })
+    expect(description(decided)).toMatch(/published before it\. Won by Onosato \(10–2\)\.$/)
+    // Not before the last day, not from another tournament, not without results
+    expect(description(makeResultsFile({ day: 14, yusho: { makuuchi: 4227 } }))).not.toContain(
+      'Won by'
+    )
+    expect(description({ ...decided, bashoId: 636 })).not.toContain('Won by')
+    expect(description(null)).toMatch(/published before it\.$/)
+  })
+
   it('names the site and places the tournament at its venue', () => {
     const graph = JSON.parse(
       renderJsonLd(data)

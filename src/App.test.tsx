@@ -16,6 +16,17 @@ import { resetResultsCache } from './hooks/useResults'
 import { resetStablesCache } from './hooks/useStables'
 import App from './App'
 
+// The schedule is hand-kept and moves on with the calendar; the fixtures stay in September
+// 2026, so the tournament after any sheet is pinned here.
+vi.mock('./data/schedule', () => ({
+  nextBasho: (id: number) => ({
+    id: id + 1,
+    startDate: '2026-11-08',
+    endDate: '2026-11-22',
+    banzukeDate: '2026-10-26',
+  }),
+}))
+
 function jsonResponse(body: unknown): Response {
   return { ok: true, status: 200, json: vi.fn().mockResolvedValue(body) } as unknown as Response
 }
@@ -85,7 +96,7 @@ describe('App', () => {
     render(<App />)
     expect(await screen.findByRole('button', { name: /Hoshoryu, East/ })).toBeInTheDocument()
     await waitFor(() =>
-      expect(document.title).toBe('Grand Sumo Banzuke · Sep 2026 (Aki) Rankings · 大相撲番付')
+      expect(document.title).toBe('Grand Sumo Banzuke · September 2026 (Aki) Rankings · 大相撲番付')
     )
   })
 
@@ -174,12 +185,25 @@ describe('App', () => {
     // The archived July rows, not the live September ones
     expect(await screen.findByRole('button', { name: /Wakatakakage, East/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Kirishima/ })).toBeNull()
-    expect(screen.getByText('July Grand Sumo Tournament')).toBeInTheDocument()
+    expect(screen.getByText('July Grand Sumo Tournament 2026')).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Earlier tournaments' })
     expect(nav).toHaveTextContent('Archived banzuke: Jul 2026 (Nagoya)')
     await userEvent.setup().click(screen.getAllByRole('link', { name: 'Current banzuke' })[0])
     expect(await screen.findByRole('button', { name: /Hoshoryu, East/ })).toBeInTheDocument()
     expect(window.location.search).toBe('')
+  })
+
+  it('names the next tournament under a finished live sheet, never under an archived one', async () => {
+    vi.setSystemTime(new Date('2026-10-05T00:00:00Z'))
+    const { unmount } = render(<App />)
+    await screen.findByRole('button', { name: /Hoshoryu, East/ })
+    expect(screen.getByText(/^Next: November tournament \(Kyushu\)/)).toBeInTheDocument()
+    unmount()
+    // July's sheet is history: what follows it is not news
+    window.history.replaceState(null, '', '/?basho=636')
+    render(<App />)
+    await screen.findByRole('button', { name: /Wakatakakage, East/ })
+    expect(screen.queryByText(/^Next:/)).toBeNull()
   })
 
   it('links the live sheet back to the tournament before it, not to itself', async () => {
@@ -254,7 +278,7 @@ describe('App', () => {
     await waitFor(() => expect(document.title).toBe('Hoshoryu · Grand Sumo Banzuke'))
     await user.click(screen.getByRole('button', { name: 'Close wrestler details' }))
     await waitFor(() =>
-      expect(document.title).toBe('Grand Sumo Banzuke · Sep 2026 (Aki) Rankings · 大相撲番付')
+      expect(document.title).toBe('Grand Sumo Banzuke · September 2026 (Aki) Rankings · 大相撲番付')
     )
   })
 
@@ -487,7 +511,7 @@ describe('App', () => {
     )
     render(<App />)
     // The banzuke is here, the results are not: no half-drawn sheet yet.
-    await waitFor(() => expect(document.title).toMatch(/Sep 2026/))
+    await waitFor(() => expect(document.title).toMatch(/September 2026/))
     expect(screen.queryByRole('button', { name: /Onosato, West/ })).toBeNull()
     release()
     expect(
@@ -524,7 +548,7 @@ describe('App', () => {
         : fetchDefault(url, init)
     )
     render(<App />)
-    await waitFor(() => expect(document.title).toMatch(/Sep 2026/))
+    await waitFor(() => expect(document.title).toMatch(/September 2026/))
     expect(screen.queryByRole('button', { name: /Onosato, West/ })).toBeNull()
     await act(() => vi.advanceTimersByTimeAsync(1000))
     expect(await screen.findByRole('button', { name: /Onosato, West/ })).toBeInTheDocument()

@@ -18,6 +18,8 @@ import { normalizeLowerSnapshot, normalizeSnapshot } from '../src/data/normalize
 import { validateLowerSnapshot, validateSnapshot } from '../src/data/schema.ts'
 import { everyRikishi } from '../src/data/divisions.ts'
 import { validateResults, resultsFileName, type ResultsFile } from '../src/data/results.ts'
+import { nextBasho } from '../src/data/schedule.ts'
+import { getTournamentStatus } from '../src/utils/dates.ts'
 import { homeTitle, injectHome } from './lib/home.ts'
 import {
   dataModified,
@@ -94,6 +96,15 @@ async function main(): Promise<number> {
   const results = await readResults(resolve(args.results as string), data.makuuchi.basho.id)
   await writeFile(join(dist, 'sitemap.xml'), renderSitemap(dataModified(data, results)), 'utf8')
   await writeFile(join(dist, 'robots.txt'), renderRobots(), 'utf8')
+
+  // Between tournaments the page names the next one, from a schedule kept by hand
+  // (src/data/schedule.ts). Say so when it has run out: nothing breaks, the line is just absent.
+  const basho = data.makuuchi.basho
+  if (getTournamentStatus(basho).kind === 'finished' && !nextBasho(basho.id)) {
+    console.warn(
+      `No entry in src/data/schedule.ts for the tournament after ${basho.id}: the page will not say what is next.`
+    )
+  }
 
   const indexPath = join(dist, 'index.html')
   let index = injectHome(await readFile(indexPath, 'utf8'), data, results)

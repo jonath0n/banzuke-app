@@ -8,7 +8,7 @@
  */
 import type { BanzukeSet, Rikishi } from '../../src/types/banzuke.ts'
 import { getVenue, getVenueCity } from '../../src/constants/venues.ts'
-import type { ResultsFile } from '../../src/data/results.ts'
+import { scoreLabel, type ResultsFile } from '../../src/data/results.ts'
 import { rosterFor } from '../../src/utils/stables.ts'
 import { SITE_URL } from './site.ts'
 
@@ -128,7 +128,6 @@ export function renderRobots(): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`
 }
 
-/** JSON-LD for the tournament on the sheet, injected into the built index.html. */
 /** The newest moment the data on the page changed: the banzuke snapshot or the day's results. */
 export function dataModified(data: BanzukeSet, results: ResultsFile | null): string {
   const times = [data.makuuchi.fetchedAt]
@@ -146,6 +145,15 @@ export function renderJsonLd(
   const basho = data.makuuchi.basho
   const venue = getVenue(basho.month)
   const city = getVenueCity(basho.month)
+  // Once the last day is in, the event says who won it: the one fact it is remembered by
+  const decided = results && results.bashoId === basho.id && results.day >= 15 ? results : null
+  const champion = decided?.yusho.makuuchi
+    ? data.makuuchi.rikishi.find((r) => r.id === decided.yusho.makuuchi)
+    : undefined
+  const championRecord = champion ? decided?.records[String(champion.id)] : undefined
+  const won = champion
+    ? ` Won by ${champion.shikona.en}${championRecord ? ` (${scoreLabel(championRecord, 'en')})` : ''}.`
+    : ''
   const site = {
     '@type': 'WebSite',
     '@id': `${SITE}#website`,
@@ -161,7 +169,7 @@ export function renderJsonLd(
     alternateName: basho.name.jp,
     description: `The ${basho.name.en} of ${basho.year}: fifteen days of top-division sumo${
       venue ? ` at ${venue.en}` : ''
-    }, ranked by the banzuke the Japan Sumo Association published before it.`,
+    }, ranked by the banzuke the Japan Sumo Association published before it.${won}`,
     sport: 'Sumo',
     startDate: basho.startDate,
     endDate: basho.endDate,

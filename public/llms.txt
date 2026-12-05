@@ -14,3 +14,4 @@ The page draws these plain JSON files; they are the same data, refreshed on ever
 ## Notes
 
 - Unofficial fan project, not affiliated with the Japan Sumo Association. Rankings come from sumo.or.jp; daily results from sumo-api.com.
+- Between tournaments the page names the next tournament and the day its banzuke is published.

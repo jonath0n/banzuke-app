@@ -16,6 +16,7 @@ import { useSelection } from './app/useSelection'
 import { useChanges } from './app/useChanges'
 import { useDocumentTitle } from './app/useDocumentTitle'
 import { useEverTrue } from './app/useEverTrue'
+import { nextBasho } from './data/schedule'
 import { useArchiveViewer } from './app/useArchiveViewer'
 import { useArchiveIndex, useArchiveIndexSettled } from './hooks/useArchive'
 import { BashoPicker } from './components/BashoPicker/BashoPicker'
@@ -335,6 +336,7 @@ function AppContent() {
         resultsFetchedAt={results.results?.fetchedAt ?? null}
         results={file}
         rankById={rankById}
+        next={banzuke && !archive.entry ? nextBasho(banzuke.basho.id) : null}
       />
       <main id="main" tabIndex={-1} data-entered={entered || undefined}>
         {(status === 'loading' || holding) && showChrome && <BanzukeGridSkeleton />}

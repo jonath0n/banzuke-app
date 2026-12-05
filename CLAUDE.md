@@ -63,6 +63,10 @@ npx tsx scripts/measure-upstream.ts  # tournament evening: CSV of when sumo-api 
 4. Components consume the normalized model only. **Never coerce or parse upstream fields in
    components**; add to `normalize.ts` instead.
 
+The one thing not fetched is what comes next: `src/data/schedule.ts` is kept by hand from the
+JSA's yearly schedule and names the tournament after the one on the sheet. Add a year when the
+JSA publishes it.
+
 Dates from upstream are naive JST strings; always go through `src/utils/dates.ts`, which parses
 and formats in `Asia/Tokyo`.
 

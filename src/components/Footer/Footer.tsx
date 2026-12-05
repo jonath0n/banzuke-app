@@ -66,7 +66,8 @@ export function Footer({
   return (
     <footer className={`${styles.footer} page-measure`}>
       <section className={styles.guide} aria-labelledby="guide-heading">
-        <h2 id="guide-heading" className={styles.guideHeading}>
+        {/* Focusable by script: the Hero's "How to read it" link lands here */}
+        <h2 id="guide-heading" className={styles.guideHeading} tabIndex={-1}>
           {strings.guideHeading}
         </h2>
         {strings.guide.map((paragraph) => (
