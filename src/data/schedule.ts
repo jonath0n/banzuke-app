@@ -2,7 +2,7 @@
  * The tournaments still to come, kept by hand: the snapshot knows only the one on the sheet,
  * and between tournaments the page has to say what is next and when its banzuke is out.
  *
- * Source: the JSA's yearly schedule (年間日程表), https://www.sumo.or.jp/Admission/schedule/,
+ * Source: the JSA's yearly schedule, https://www.sumo.or.jp/Admission/schedule/,
  * read 2026-12-05. Add a year when the JSA publishes it. A tournament missing from here is
  * safe: the page says nothing about what is next, and the build warns.
  */
