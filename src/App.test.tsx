@@ -96,7 +96,7 @@ describe('App', () => {
     render(<App />)
     expect(await screen.findByRole('button', { name: /Hoshoryu, East/ })).toBeInTheDocument()
     await waitFor(() =>
-      expect(document.title).toBe('Grand Sumo Banzuke · Sep 2026 (Aki) Rankings · 大相撲番付')
+      expect(document.title).toBe('Grand Sumo Banzuke · September 2026 (Aki) Rankings · 大相撲番付')
     )
   })
 
@@ -269,7 +269,7 @@ describe('App', () => {
     await waitFor(() => expect(document.title).toBe('Hoshoryu · Grand Sumo Banzuke'))
     await user.click(screen.getByRole('button', { name: 'Close wrestler details' }))
     await waitFor(() =>
-      expect(document.title).toBe('Grand Sumo Banzuke · Sep 2026 (Aki) Rankings · 大相撲番付')
+      expect(document.title).toBe('Grand Sumo Banzuke · September 2026 (Aki) Rankings · 大相撲番付')
     )
   })
 
@@ -502,7 +502,7 @@ describe('App', () => {
     )
     render(<App />)
     // The banzuke is here, the results are not: no half-drawn sheet yet.
-    await waitFor(() => expect(document.title).toMatch(/Sep 2026/))
+    await waitFor(() => expect(document.title).toMatch(/September 2026/))
     expect(screen.queryByRole('button', { name: /Onosato, West/ })).toBeNull()
     release()
     expect(
@@ -539,7 +539,7 @@ describe('App', () => {
         : fetchDefault(url, init)
     )
     render(<App />)
-    await waitFor(() => expect(document.title).toMatch(/Sep 2026/))
+    await waitFor(() => expect(document.title).toMatch(/September 2026/))
     expect(screen.queryByRole('button', { name: /Onosato, West/ })).toBeNull()
     await act(() => vi.advanceTimersByTimeAsync(1000))
     expect(await screen.findByRole('button', { name: /Onosato, West/ })).toBeInTheDocument()
