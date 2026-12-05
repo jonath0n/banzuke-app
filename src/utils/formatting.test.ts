@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { makeRikishi } from '../test/fixtures'
 import {
   bashoLabel,
-  bashoLabelLong,
+  bashoMonthYear,
   buildPhotoUrl,
   formatRankLabel,
   groupRowsByRank,
@@ -97,14 +97,14 @@ describe('groupRowsByRank', () => {
   })
 })
 
-describe('bashoLabelLong', () => {
+describe('bashoMonthYear', () => {
   it('spells the month out, as search results do', () => {
-    expect(bashoLabelLong({ year: 2026, month: 11 }, 'en')).toBe('November 2026 (Kyushu)')
-    expect(bashoLabelLong({ year: 2027, month: 1 }, 'en')).toBe('January 2027 (Hatsu)')
+    expect(bashoMonthYear({ year: 2026, month: 11 }, 'en')).toBe('November 2026')
+    expect(bashoMonthYear({ year: 2027, month: 1 }, 'en')).toBe('January 2027')
   })
 
   it('is the same label in Japanese, which has no short form', () => {
     const entry = { year: 2026, month: 11 }
-    expect(bashoLabelLong(entry, 'jp')).toBe(bashoLabel(entry, 'jp'))
+    expect(bashoMonthYear(entry, 'jp')).toBe(bashoLabel(entry, 'jp'))
   })
 })

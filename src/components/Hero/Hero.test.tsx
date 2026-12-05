@@ -97,7 +97,7 @@ describe('Hero', () => {
     renderHero('2026-09-01T12:00:00Z')
     const standfirst = screen.getByText(/^The banzuke \(/).closest('p')!
     expect(standfirst).toHaveTextContent(
-      /^The banzuke \(番付\) is the ranking sheet the Japan Sumo Association publishes before each grand sumo tournament\./
+      /^The banzuke \(番付\) is the official sumo ranking sheet, published by the Japan Sumo Association before each grand sumo tournament\./
     )
     expect(standfirst.querySelector('[lang="ja"]')).toHaveTextContent('番付')
     expect(screen.getByRole('link', { name: 'How to read it' })).toHaveAttribute(

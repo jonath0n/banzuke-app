@@ -280,7 +280,8 @@ rebuilt on every data deploy. The sitemap's `<lastmod>` is the same `dataModifie
 The description (`homeDescription`, and its og/twitter copies) is written by the same step and
 follows the season: before the tournament it says when it starts, during it that results are
 coming in, and after it that they are final and when the next banzuke is out. The title spells
-the month out (`bashoLabelLong`), as a search for "banzuke november 2026" does; a test holds the
+the month out (`bashoMonthYear`), as a search for "banzuke november 2026" does, and both open
+with the phrase people who do not know the word search for, "sumo rankings"; a test holds the
 title to 60 characters and the description to 160 for every month. `index.html` carries a plain
 description for the dev server only.
 

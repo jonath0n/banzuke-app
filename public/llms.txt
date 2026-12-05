@@ -1,6 +1,6 @@
 # Grand Sumo Banzuke
 
-> An unofficial English and Japanese viewer of the grand sumo banzuke (番付), the ranking sheet the Japan Sumo Association publishes before each of the six yearly tournaments. One page, https://banzuke.app/, shows all six divisions, each wrestler's rise or fall since the last tournament, and the day-by-day results while a tournament is on. Data is refreshed from sumo.or.jp every day.
+> An unofficial English and Japanese viewer of the grand sumo banzuke (番付), the official sumo rankings the Japan Sumo Association publishes before each of the six yearly tournaments. One page, https://banzuke.app/, shows all six divisions, each wrestler's rise or fall since the last tournament, and the day-by-day results while a tournament is on. Data is refreshed from sumo.or.jp every day.
 
 ## Data
 

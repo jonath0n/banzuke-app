@@ -158,7 +158,7 @@ export function renderJsonLd(
     '@type': 'WebSite',
     '@id': `${SITE}#website`,
     name: 'Grand Sumo Banzuke',
-    alternateName: ['大相撲番付', 'banzuke.app'],
+    alternateName: ['Sumo Rankings', '大相撲番付', 'banzuke.app'],
     url: SITE,
     inLanguage: ['en', 'ja'],
   }

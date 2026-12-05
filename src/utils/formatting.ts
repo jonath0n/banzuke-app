@@ -97,10 +97,11 @@ export function bashoLabel(entry: { year: number; month: number }, language: 'en
 }
 
 /**
- * The same with the month spelled out, "November 2026 (Kyushu)": what a title and a search
- * result want, where the picker's short "Nov 2026" reads as an abbreviation. Japanese has one form.
+ * The tournament as a search names it, "November 2026": month spelled out, no nickname. What
+ * the title and the description want, where the picker's short "Nov 2026" reads as an
+ * abbreviation. Japanese has one form.
  */
-export function bashoLabelLong(
+export function bashoMonthYear(
   entry: { year: number; month: number },
   language: 'en' | 'jp'
 ): string {
@@ -109,6 +110,5 @@ export function bashoLabelLong(
     month: 'long',
     timeZone: 'UTC',
   })
-  const nickname = bashoNickname(entry.month)
-  return `${month} ${entry.year}${nickname ? ` (${nickname})` : ''}`
+  return `${month} ${entry.year}`
 }
